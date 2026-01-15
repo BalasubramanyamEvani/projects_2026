@@ -1,0 +1,14 @@
+[project]
+name = "live-sync-classroom"
+version = "1.0.0"
+description = "Real-time collaborative sticky notes using FastAPI WebSocket hub-spoke model"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.115.0",
+    "uvicorn[standard]==0.32.0",
+    "websockets==14.1",
+]
+
+[dev-dependencies]
+black = "^25.0.0"

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sticky Notes - Collaboration</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      /* Reset default styles */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      /* Body styling */
+      body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      /* Header section */
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 20px;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      /* Status indicator */
+      .status {
+        display: inline-block;
+        padding: 8px 16px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        margin-top: 10px;
+        font-size: 0.9em;
+      }
+
+      .status.connected {
+        background: rgba(76, 175, 80, 0.3);
+      }
+
+      .status.disconnected {
+        background: rgba(244, 67, 54, 0.3);
+      }
+
+      /* Button styling */
+      .button {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 12px 24px;
+        font-size: 1em;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 10px 5px;
+        transition: all 0.3s;
+      }
+
+      .button:hover {
+        background: #f0f0f0;
+        transform: translateY(-2px);
+      }
+
+      /* Canvas area for sticky notes */
+      .canvas {
+        position: relative;
+        width: 100%;
+        min-height: 500px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        border: 2px dashed rgba(255, 255, 255, 0.3);
+      }
+
+      /* Sticky note styling */
+      .sticky-note {
+        position: absolute;
+        width: 200px;
+        min-height: 150px;
+        padding: 15px;
+        background: #ffeb3b;
+        border-radius: 5px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        cursor: move;
+        transition: box-shadow 0.3s;
+      }
+
+      .sticky-note:hover {
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+      }
+
+      .sticky-note.dragging {
+        opacity: 0.8;
+        z-index: 1000;
+      }
+
+      /* Note textarea */
+      .note-text {
+        width: 100%;
+        min-height: 100px;
+        border: none;
+        background: transparent;
+        font-size: 14px;
+        font-family: Arial, sans-serif;
+        resize: none;
+        outline: none;
+      }
+
+      /* Note header with delete button */
+      .note-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .delete-btn {
+        background: rgba(244, 67, 54, 0.8);
+        color: white;
+        border: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .delete-btn:hover {
+        background: rgba(244, 67, 54, 1);
+      }
+
+      /* Color picker */
+      .color-picker {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin: 20px 0;
+      }
+
+      .color-option {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 3px solid white;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .color-option:hover {
+        transform: scale(1.1);
+      }
+
+      .color-option.selected {
+        border-color: #333;
+        transform: scale(1.15);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>Sticky Notes - Collaboration</h1>
+      <p>Collaborative Sticky Notes - See updates in real-time!</p>
+      <div id="status" class="status disconnected">Disconnected</div>
+    </div>
+
+    <div style="text-align: center">
+      <button class="button" onclick="createNote()">
+        <i class="fa-solid fa-plus"></i> Add New Note
+      </button>
+
+      <button class="button" onclick="clearAll()">
+        <i class="fa-solid fa-trash"></i> Clear All
+      </button>
+    </div>
+
+    <div class="color-picker">
+      <div
+        class="color-option selected"
+        style="background: #ffeb3b"
+        data-color="#ffeb3b"
+        onclick="selectColor(this)"
+      ></div>
+      <div
+        class="color-option"
+        style="background: #ff9800"
+        data-color="#ff9800"
+        onclick="selectColor(this)"
+      ></div>
+      <div
+        class="color-option"
+        style="background: #4caf50"
+        data-color="#4caf50"
+        onclick="selectColor(this)"
+      ></div>
+      <div
+        class="color-option"
+        style="background: #2196f3"
+        data-color="#2196f3"
+        onclick="selectColor(this)"
+      ></div>
+      <div
+        class="color-option"
+        style="background: #9c27b0"
+        data-color="#9c27b0"
+        onclick="selectColor(this)"
+      ></div>
+      <div
+        class="color-option"
+        style="background: #f44336"
+        data-color="#f44336"
+        onclick="selectColor(this)"
+      ></div>
+    </div>
+
+    <div class="canvas" id="canvas"></div>
+
+    <script>
+      // WebSocket connection
+      let ws = null;
+      let selectedColor = "#ffeb3b";
+      let notes = {};
+      let draggedNote = null;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      // Connect to WebSocket (spoke connects to hub)
+      function connect() {
+        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const wsUrl = `${protocol}//${window.location.host}/ws`;
+
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+          console.log("Connected to hub");
+          document.getElementById("status").textContent = "Connected";
+          document.getElementById("status").className = "status connected";
+        };
+
+        ws.onmessage = (event) => {
+          const message = JSON.parse(event.data);
+          handleMessage(message);
+        };
+
+        ws.onclose = () => {
+          console.log("Disconnected from hub");
+          document.getElementById("status").textContent = "Disconnected";
+          document.getElementById("status").className = "status disconnected";
+          // Try to reconnect after 3 seconds
+          setTimeout(connect, 3000);
+        };
+
+        ws.onerror = (error) => {
+          console.error("WebSocket error:", error);
+        };
+      }
+
+      // Handle messages from hub
+      function handleMessage(message) {
+        if (message.type === "all_notes") {
+          // Load all existing notes
+          message.notes.forEach((note) => {
+            createNoteElement(note);
+          });
+        } else if (message.type === "note_created") {
+          createNoteElement(message.note);
+        } else if (message.type === "note_updated") {
+          updateNoteElement(message.note);
+        } else if (message.type === "note_deleted") {
+          deleteNoteElement(message.id);
+        }
+      }
+
+      // Send message to hub
+      function sendToHub(message) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(message));
+        }
+      }
+
+      // Create a new note
+      function createNote() {
+        const x = Math.random() * (window.innerWidth - 250) + 50;
+        const y = Math.random() * 300 + 100;
+
+        sendToHub({
+          type: "create_note",
+          text: "New note...",
+          x: x,
+          y: y,
+          color: selectedColor,
+        });
+      }
+
+      // Create note element in DOM
+      function createNoteElement(note) {
+        if (notes[note.id]) return; // Already exists
+
+        const noteDiv = document.createElement("div");
+        noteDiv.className = "sticky-note";
+        noteDiv.id = `note-${note.id}`;
+        noteDiv.style.left = note.x + "px";
+        noteDiv.style.top = note.y + "px";
+        noteDiv.style.background = note.color;
+
+        noteDiv.innerHTML = `
+                <div class="note-header">
+                    <span style="font-size: 12px; opacity: 0.7;">${new Date(
+                      note.timestamp
+                    ).toLocaleTimeString()}</span>
+                    <button class="delete-btn" onclick="deleteNote('${
+                      note.id
+                    }')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <textarea class="note-text" oninput="updateNote('${
+                  note.id
+                }', this.value)" onblur="saveNote('${note.id}')">${
+          note.text
+        }</textarea>
+            `;
+
+        // Make draggable
+        makeDraggable(noteDiv, note.id);
+
+        document.getElementById("canvas").appendChild(noteDiv);
+        notes[note.id] = note;
+      }
+
+      // Update note element
+      function updateNoteElement(note) {
+        const noteDiv = document.getElementById(`note-${note.id}`);
+        if (noteDiv) {
+          noteDiv.style.left = note.x + "px";
+          noteDiv.style.top = note.y + "px";
+          noteDiv.style.background = note.color;
+          const textarea = noteDiv.querySelector(".note-text");
+          if (textarea.value !== note.text) {
+            textarea.value = note.text;
+          }
+          notes[note.id] = note;
+        }
+      }
+
+      // Delete note element
+      function deleteNoteElement(noteId) {
+        const noteDiv = document.getElementById(`note-${noteId}`);
+        if (noteDiv) {
+          noteDiv.remove();
+          delete notes[noteId];
+        }
+      }
+
+      // Make note draggable
+      function makeDraggable(element, noteId) {
+        element.addEventListener("mousedown", (e) => {
+          if (
+            e.target.classList.contains("delete-btn") ||
+            e.target.classList.contains("note-text")
+          ) {
+            return;
+          }
+
+          draggedNote = noteId;
+          element.classList.add("dragging");
+
+          const rect = element.getBoundingClientRect();
+          offsetX = e.clientX - rect.left;
+          offsetY = e.clientY - rect.top;
+
+          document.addEventListener("mousemove", onMouseMove);
+          document.addEventListener("mouseup", onMouseUp);
+        });
+      }
+
+      function onMouseMove(e) {
+        if (!draggedNote) return;
+
+        const noteDiv = document.getElementById(`note-${draggedNote}`);
+        const canvas = document.getElementById("canvas");
+        const canvasRect = canvas.getBoundingClientRect();
+
+        let x = e.clientX - canvasRect.left - offsetX;
+        let y = e.clientY - canvasRect.top - offsetY;
+
+        // Keep within canvas bounds
+        x = Math.max(0, Math.min(x, canvasRect.width - 200));
+        y = Math.max(0, Math.min(y, canvasRect.height - 150));
+
+        noteDiv.style.left = x + "px";
+        noteDiv.style.top = y + "px";
+      }
+
+      function onMouseUp() {
+        if (draggedNote) {
+          const noteDiv = document.getElementById(`note-${draggedNote}`);
+          const x = parseInt(noteDiv.style.left);
+          const y = parseInt(noteDiv.style.top);
+
+          sendToHub({
+            type: "update_note",
+            id: draggedNote,
+            x: x,
+            y: y,
+          });
+
+          noteDiv.classList.remove("dragging");
+          draggedNote = null;
+        }
+
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+      }
+
+      // Update note text
+      function updateNote(noteId, text) {
+        if (notes[noteId]) {
+          notes[noteId].text = text;
+        }
+      }
+
+      // Save note (send to hub)
+      function saveNote(noteId) {
+        const noteDiv = document.getElementById(`note-${noteId}`);
+        if (!noteDiv) return;
+
+        const text = noteDiv.querySelector(".note-text").value;
+        const x = parseInt(noteDiv.style.left);
+        const y = parseInt(noteDiv.style.top);
+
+        sendToHub({
+          type: "update_note",
+          id: noteId,
+          text: text,
+          x: x,
+          y: y,
+          color: notes[noteId].color,
+        });
+      }
+
+      // Delete note
+      function deleteNote(noteId) {
+        sendToHub({
+          type: "delete_note",
+          id: noteId,
+        });
+      }
+
+      // Select color
+      function selectColor(element) {
+        document.querySelectorAll(".color-option").forEach((el) => {
+          el.classList.remove("selected");
+        });
+        element.classList.add("selected");
+        selectedColor = element.dataset.color;
+      }
+
+      // Clear all notes
+      function clearAll() {
+        if (confirm("Are you sure you want to delete all notes?")) {
+          Object.keys(notes).forEach((noteId) => {
+            deleteNote(noteId);
+          });
+        }
+      }
+
+      // Connect when page loads
+      connect();
+    </script>
+  </body>
+</html>
