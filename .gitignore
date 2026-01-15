@@ -11,10 +11,36 @@ venv/
 ENV/
 env/
 
+# Go
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+siggy
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories
+vendor/
+
+# Go workspace file
+go.work
+
 # Database
 *.db
 *.sqlite
 *.sqlite3
+
+# Cryptography keys
+keys/
+*.pem
+*.sig
 
 # IDE
 .vscode/

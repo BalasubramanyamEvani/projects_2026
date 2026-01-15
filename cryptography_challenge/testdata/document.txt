@@ -1,0 +1,6 @@
+This is a test document for signature verification.
+
+It contains some sample text that can be signed and verified using the siggy tool.
+
+You can modify this file and try to verify it - the signature should fail if the content changes!
+
