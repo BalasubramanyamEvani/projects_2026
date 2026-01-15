@@ -7,3 +7,6 @@ requires-python = ">=3.12"
 dependencies = [
     "gradio==6.3.0",
 ]
+
+[dev-dependencies]
+black = "^25.0.0"

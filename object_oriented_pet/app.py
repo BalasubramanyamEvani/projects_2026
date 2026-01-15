@@ -4,20 +4,11 @@ import gradio as gr
 from pet import Pet
 from pet_inventory import PetInventory
 
-# Initialize the pet inventory
 inventory = PetInventory()
 
 
 def create_pet(name: str, species: str) -> str:
-    """Create a new pet and add it to the inventory.
-
-    Args:
-        name: Pet name
-        species: Pet species
-
-    Returns:
-        Result message
-    """
+    """Create a new pet and add it to the inventory."""
     if not name or not name.strip():
         return "❌ Please enter a pet name!"
 
@@ -33,14 +24,7 @@ def create_pet(name: str, species: str) -> str:
 
 
 def delete_pet(name: str) -> str:
-    """Delete a pet from the inventory.
-
-    Args:
-        name: Pet name to delete
-
-    Returns:
-        Result message
-    """
+    """Delete a pet from the inventory."""
     if not name:
         return "❌ Please select a pet to delete!"
 
@@ -48,14 +32,7 @@ def delete_pet(name: str) -> str:
 
 
 def feed_pet(name: str) -> str:
-    """Feed a selected pet.
-
-    Args:
-        name: Pet name
-
-    Returns:
-        Result message
-    """
+    """Feed a selected pet."""
     if not name:
         return "❌ Please select a pet!"
 
@@ -69,14 +46,7 @@ def feed_pet(name: str) -> str:
 
 
 def play_with_pet(name: str) -> str:
-    """Play with a selected pet.
-
-    Args:
-        name: Pet name
-
-    Returns:
-        Result message
-    """
+    """Play with a selected pet."""
     if not name:
         return "❌ Please select a pet!"
 
@@ -90,14 +60,7 @@ def play_with_pet(name: str) -> str:
 
 
 def get_pet_status(name: str) -> str:
-    """Get the status of a selected pet.
-
-    Args:
-        name: Pet name
-
-    Returns:
-        Pet status
-    """
+    """Get the status of a selected pet."""
     if not name:
         return "❌ Please select a pet!"
 
@@ -109,30 +72,18 @@ def get_pet_status(name: str) -> str:
 
 
 def refresh_pet_list() -> gr.Dropdown:
-    """Refresh the pet list dropdown.
-
-    Returns:
-        Updated dropdown component
-    """
+    """Refresh the pet list dropdown."""
     pets = inventory.list_pets()
     return gr.Dropdown(choices=pets, value=pets[0] if pets else None)
 
 
 def get_inventory_display() -> str:
-    """Get the inventory display.
-
-    Returns:
-        Inventory summary
-    """
+    """Get the inventory display."""
     return inventory.get_inventory_summary()
 
 
 def get_stats_display() -> str:
-    """Get statistics display.
-
-    Returns:
-        Formatted statistics
-    """
+    """Get statistics display."""
     stats = inventory.get_stats()
 
     if stats["total_pets"] == 0:
@@ -156,34 +107,22 @@ def get_stats_display() -> str:
 
 
 def get_happiness_colors(happiness: int) -> tuple[str, str]:
-    """Get card and border colors based on happiness level.
-
-    Args:
-        happiness: Pet happiness level (0-100)
-
-    Returns:
-        Tuple of (card_color, border_color)
-    """
-    # Map happiness ranges to colors (card_color, border_color)
+    """Get card and border colors based on happiness level."""
     color_map = [
-        (70, ("#d4edda", "#28a745")),  # Green - Happy
-        (40, ("#fff3cd", "#ffc107")),  # Yellow - Neutral
-        (0, ("#f8d7da", "#dc3545")),  # Red - Unhappy
+        (70, ("#d4edda", "#28a745")),
+        (40, ("#fff3cd", "#ffc107")),
+        (0, ("#f8d7da", "#dc3545")),
     ]
 
     for threshold, colors in color_map:
         if happiness >= threshold:
             return colors
 
-    return color_map[-1][1]  # Default to red
+    return color_map[-1][1]
 
 
 def create_gallery_display() -> str:
-    """Create a visual gallery of all pets.
-
-    Returns:
-        HTML-formatted gallery
-    """
+    """Create a visual gallery of all pets."""
     pets = inventory.get_all_pets()
 
     if not pets:
@@ -202,7 +141,7 @@ def create_gallery_display() -> str:
     for pet in pets:
         emoji = Pet.SPECIES[pet.species]
         card_color, border_color = get_happiness_colors(pet.happiness)
-        pet_age = pet._get_age()  # pylint: disable=protected-access
+        pet_age = pet._get_age()
         gallery_html += f"""
         <div style='border: 3px solid {border_color}; border-radius: 15px;
                     padding: 20px; background-color: {card_color};
@@ -227,7 +166,6 @@ def create_gallery_display() -> str:
     return gallery_html
 
 
-# Create the Gradio interface
 with gr.Blocks(title="🎮 Pet RPG - Companion Manager") as app:
     gr.Markdown(
         """
@@ -237,7 +175,6 @@ with gr.Blocks(title="🎮 Pet RPG - Companion Manager") as app:
     )
 
     with gr.Tabs():
-        # Tab 1: Pet Gallery
         with gr.Tab("🖼️ Pet Gallery"):
             gr.Markdown("### Your Companion Gallery")
             gallery_display = gr.HTML(value=create_gallery_display())
@@ -246,7 +183,6 @@ with gr.Blocks(title="🎮 Pet RPG - Companion Manager") as app:
                 fn=create_gallery_display, outputs=gallery_display
             )
 
-        # Tab 2: Create Pet
         with gr.Tab("➕ Create Companion"):
             gr.Markdown("### Create a New Companion")
             with gr.Row():
@@ -274,7 +210,6 @@ with gr.Blocks(title="🎮 Pet RPG - Companion Manager") as app:
                 outputs=create_output,
             )
 
-        # Tab 3: Interact with Pets
         with gr.Tab("🎮 Interact"):
             gr.Markdown("### Interact with Your Companions")
             with gr.Row():
@@ -312,7 +247,6 @@ with gr.Blocks(title="🎮 Pet RPG - Companion Manager") as app:
                 fn=get_pet_status, inputs=pet_selector, outputs=interact_output
             )
 
-        # Tab 4: Inventory Management
         with gr.Tab("🎒 Inventory"):
             gr.Markdown("### Manage Your Companion Inventory")
             with gr.Row():
@@ -344,7 +278,6 @@ with gr.Blocks(title="🎮 Pet RPG - Companion Manager") as app:
 
             refresh_stats_btn.click(fn=get_stats_display, outputs=stats_display)
 
-        # Tab 5: Delete Pet
         with gr.Tab("🗑️ Release Companion"):
             gr.Markdown("### Release a Companion from Your Inventory")
             gr.Markdown("⚠️ **Warning:** This action cannot be undone!")

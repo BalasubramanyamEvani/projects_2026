@@ -15,7 +15,6 @@ class Pet:
         created_at: Timestamp when pet was created
     """
 
-    # Available pet species with their emojis
     SPECIES = {
         "Rat": "🐀",
         "Hamster": "🐹",
@@ -43,15 +42,7 @@ class Pet:
     }
 
     def __init__(self, name: str, species: str):
-        """Initialize a new Pet.
-
-        Args:
-            name: The pet's name
-            species: The pet's species (must be in SPECIES dict)
-
-        Raises:
-            ValueError: If species is not valid
-        """
+        """Initialize a new Pet."""
         if species not in self.SPECIES:
             raise ValueError(
                 f"Invalid species. Choose from: {list(self.SPECIES.keys())}"
@@ -59,16 +50,12 @@ class Pet:
 
         self.name = name
         self.species = species
-        self.hunger = 50  # Start at moderate hunger
-        self.happiness = 50  # Start at moderate happiness
+        self.hunger = 50
+        self.happiness = 50
         self.created_at = time.time()
 
     def feed(self) -> str:
-        """Feed the pet to reduce hunger and increase happiness.
-
-        Returns:
-            A message describing the result of feeding
-        """
+        """Feed the pet to reduce hunger and increase happiness."""
         if self.hunger <= 10:
             return f"{self.name} is not hungry right now! 😊"
 
@@ -81,11 +68,7 @@ class Pet:
         )
 
     def play(self) -> str:
-        """Play with the pet to increase happiness but also hunger.
-
-        Returns:
-            A message describing the result of playing
-        """
+        """Play with the pet to increase happiness but also hunger."""
         if self.happiness >= 95:
             return f"{self.name} is already very happy! 🎉"
 
@@ -95,14 +78,9 @@ class Pet:
         return f"{self.name} had fun playing! Hunger: {self.hunger}, Happiness: {self.happiness} 🎮"
 
     def get_status(self) -> str:
-        """Get the current status of the pet.
-
-        Returns:
-            A formatted string with the pet's current status
-        """
+        """Get the current status of the pet."""
         emoji = self.SPECIES[self.species]
 
-        # Determine mood based on happiness
         if self.happiness >= 80:
             mood = "Ecstatic 😄"
         elif self.happiness >= 60:
@@ -114,7 +92,6 @@ class Pet:
         else:
             mood = "Miserable 😭"
 
-        # Determine hunger status
         if self.hunger >= 80:
             hunger_status = "Starving 🍖"
         elif self.hunger >= 60:
@@ -139,11 +116,7 @@ class Pet:
         return status
 
     def _get_age(self) -> str:
-        """Calculate the pet's age since creation.
-
-        Returns:
-            A formatted string representing the pet's age
-        """
+        """Calculate the pet's age since creation."""
         age_seconds = time.time() - self.created_at
         age_minutes = int(age_seconds / 60)
 
@@ -155,11 +128,7 @@ class Pet:
         return f"{hours} hours"
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert pet to dictionary for serialization.
-
-        Returns:
-            Dictionary representation of the pet
-        """
+        """Convert pet to dictionary for serialization."""
         return {
             "name": self.name,
             "species": self.species,
@@ -170,14 +139,7 @@ class Pet:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Pet":
-        """Create a Pet instance from a dictionary.
-
-        Args:
-            data: Dictionary containing pet data
-
-        Returns:
-            A new Pet instance
-        """
+        """Create a Pet instance from a dictionary."""
         pet = cls(data["name"], data["species"])
         pet.hunger = data["hunger"]
         pet.happiness = data["happiness"]

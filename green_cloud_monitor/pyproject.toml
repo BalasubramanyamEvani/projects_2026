@@ -1,0 +1,13 @@
+[project]
+name = "green-cloud-monitor"
+version = "1.0.0"
+description = "Carbon-Aware Dashboard - Monitor carbon intensity and optimize task scheduling"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests==2.32.5",
+    "textual==0.79.0"
+]
+
+[dev-dependencies]
+black = "^25.0.0"
